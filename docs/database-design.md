@@ -13,70 +13,60 @@ Trello風タスク管理アプリ(架空案件)のデータベース設計書。
 | テーブル定義の管理方法 | Spring Data JPA(Hibernate)のエンティティクラスから自動生成(`spring.jpa.hibernate.ddl-auto=update`) |
 | DB名 / ユーザー | `taskmanagement` / `taskmanagement` |
 
-> **状態**: テーブル(`lists`・`cards`)とJPAエンティティは作成済み。READ系(`GET /api/lists`)のみAPIエンドポイントを実装済み、それ以外のCRUD(POST/PATCH/DELETE)は未実装(次段階)。動作確認用のテストデータは `backend/src/main/resources/data.sql` で投入している。詳細は requirements.md の「12. 検討・変更の経緯」を参照。
+> **状態**: テーブル(`tasks`)とJPAエンティティは作成済み。APIは読み取り(`GET /api/tasks`)のみ実装済みで、作成・更新・削除は未実装(次段階)。動作確認用のテストデータは `backend/src/main/resources/data.sql` で投入している。
 
 ## 2. ER図
 
-`lists`(リスト)1件に対して `cards`(カード)は0件以上(1対多)。カードは必ずいずれか1つのリストに属し、リストが削除されると所属するカードもまとめて削除される(`ON DELETE CASCADE`)。
+テーブルは `tasks` の1つだけ。ボードの列(未着手 / 作業中 / 完了)はテーブルではなく、`status` の値で表す。
 
 ```mermaid
 erDiagram
-    LISTS ||--o{ CARDS : "1つのリストは0件以上のカードを持つ"
-
-    LISTS {
+    TASKS {
         bigint id PK
         varchar title
-        integer position
-    }
-
-    CARDS {
-        bigint id PK
-        bigint list_id FK
-        varchar title
-        varchar description
-        integer position
-        timestamp due_at "任意"
-        timestamp created_at
+        varchar status
+        varchar priority
+        date due_date "任意"
     }
 ```
 
 ## 3. テーブル定義
 
-### 3.1 lists
+### 3.1 tasks
 
 | カラム | 型 | 制約 | 備考 |
 |---|---|---|---|
-| id | bigint | PRIMARY KEY, identity(自動採番) | |
-| title | varchar(255) | NOT NULL | リスト名 |
-| position | integer | NOT NULL | 表示順(0始まり) |
+| id | bigint | PRIMARY KEY, identity(自動採番) | 列内の表示順にも使う(昇順) |
+| title | varchar(255) | NOT NULL | タスク名 |
+| status | varchar(20) | NOT NULL | 状態。下表の値 |
+| priority | varchar(10) | NOT NULL | 優先度。下表の値 |
+| due_date | date | NULL可 | 期限(日付のみ)。未設定なら`NULL` |
 
-### 3.2 cards
+### 3.2 値の定義
 
-| カラム | 型 | 制約 | 備考 |
-|---|---|---|---|
-| id | bigint | PRIMARY KEY, identity(自動採番) | |
-| list_id | bigint | NOT NULL, FOREIGN KEY → lists(id) ON DELETE CASCADE | 所属リスト |
-| title | varchar(255) | NOT NULL | カード名 |
-| description | varchar(255) | NOT NULL, デフォルト `''` | 詳細説明 |
-| position | integer | NOT NULL | リスト内での表示順(0始まり) |
-| due_at | timestamp | NULL可 | 予定日時(いつやるか)。未設定なら`NULL` |
-| created_at | timestamp | NOT NULL | 作成日時。アプリ側で自動設定(`@CreationTimestamp`) |
+| カラム | 値 | 画面の表示 |
+|---|---|---|
+| status | `todo` | 未着手 |
+| status | `in_progress` | 作業中 |
+| status | `done` | 完了 |
+| priority | `high` | 高(赤) |
+| priority | `medium` | 中(黄) |
+| priority | `low` | 低(青) |
+
+DBとAPIのJSONは上記の小文字の値を使う。値はJavaのenumで制限し、DBにもHibernateが生成するCHECK制約(`tasks_status_check`、`tasks_priority_check`)が付く。`ddl-auto=update` は既存の制約を更新しないため、値の種類を増やすときは制約の作り直しが必要。
 
 ## 4. JPAエンティティとの対応
 
-| テーブル | エンティティクラス | ファイル |
+| テーブル | クラス | ファイル(`backend/src/main/java/com/taskmanagement/backend/entity/`) |
 |---|---|---|
-| lists | `TaskList`(`java.util.List`との名前衝突を避けるためエンティティ名は`TaskList`。`@Table(name = "lists")`でテーブル名のみ`lists`を指定) | `backend/src/main/java/com/taskmanagement/backend/entity/TaskList.java` |
-| cards | `Card` | `backend/src/main/java/com/taskmanagement/backend/entity/Card.java` |
-
-- `Card.list`(`@ManyToOne`)⇔`TaskList.cards`(`@OneToMany(mappedBy = "list")`)で双方向に関連付け。
-- `TaskList`側に`cascade = CascadeType.ALL, orphanRemoval = true`を設定し、アプリ経由でリストを削除した際にカードも削除される(JPAレベルの挙動)。
-- `Card.list`側に`@OnDelete(action = OnDeleteAction.CASCADE)`(Hibernate拡張)を設定し、DBの外部キー制約自体にも`ON DELETE CASCADE`を反映(アプリを介さずSQLで直接削除した場合も整合性を保つ)。
+| tasks | `Task` | `Task.java` |
+| (status の値) | `TaskStatus` | `TaskStatus.java`(DBの値との変換を含む) |
+| (priority の値) | `TaskPriority` | `TaskPriority.java`(同上) |
 
 ## 5. 命名・型に関する補足
 
-- 旧Node.js/SQLite版では `id` を`INTEGER`、日時を`TEXT`(ISO文字列)で保持していたが、PostgreSQL移行に伴い `id` は`bigint`(identity)、日時は`timestamp`型に変更した。
-- `spring.jpa.hibernate.ddl-auto=update` は開発時の簡易運用であり、スキーマが安定した段階でFlywayなどのマイグレーションツールへの切り替えを検討する(requirements.md 12. 検討・変更の経緯を参照)。
+- `spring.jpa.hibernate.ddl-auto=update` は開発時の簡易運用であり、スキーマが安定した段階でFlywayなどのマイグレーションツールへの切り替えを検討する。
+- `ddl-auto=update` は使わなくなったテーブルを削除しない。以前の `lists` / `cards` テーブルが残っている開発環境では、手動で `DROP TABLE cards, lists;` を実行する。
 
 ## 6. 動作確認方法
 
@@ -87,6 +77,5 @@ cd backend
 ./gradlew bootRun   # compose.yamlのPostgreSQLが自動起動し、起動時にテーブルが作成/更新される
 
 # 別ターミナルから、コンテナに直接接続してスキーマを確認
-docker exec backend-postgres-1 psql -U taskmanagement -d taskmanagement -c "\d lists"
-docker exec backend-postgres-1 psql -U taskmanagement -d taskmanagement -c "\d cards"
+docker exec backend-postgres-1 psql -U taskmanagement -d taskmanagement -c "\d tasks"
 ```
