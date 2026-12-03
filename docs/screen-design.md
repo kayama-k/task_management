@@ -2,7 +2,7 @@
 
 Trello風タスク管理アプリ(架空案件)の見た目(配色・タイポグラフィ・余白・コンポーネントごとのスタイル)をまとめた資料。どの画面に何を配置し、何ができるかという仕様は [requirements.md](requirements.md)(要件定義書)「6. 画面要件」を参照。
 
-> **本資料の位置づけ**: 実際に操作できるプロトタイプ [mockup.html](mockup.html) のCSSを正としてまとめたもの。見た目に変更があった場合は、mockup.html側を修正したうえで本資料にも反映すること。フロントエンド本体(`frontend/`)は現時点でJavaScript・素のCSSのままで、TypeScript + Tailwind CSSへの移行(詳細は[tech-stack.md](tech-stack.md))はまだ行っていないため、Tailwindのトークン名ではなく実際のCSS値で記載している。
+> **本資料の位置づけ**: 実際に操作できるプロトタイプ [mockup.html](mockup.html) のCSSを正としてまとめたもの。見た目に変更があった場合は、mockup.html側を修正したうえで本資料にも反映すること。フロントエンド本体(`frontend/`)はTailwind CSSで実装しており(ボードの表示のみ)、配色は `frontend/src/index.css` の `@theme` に対応させている。本資料は実際のCSS値で記載する。「4. コンポーネント一覧」のクラス名は mockup.html のもの。
 
 ## 1. カラーパレット
 

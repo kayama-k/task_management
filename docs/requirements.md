@@ -223,7 +223,7 @@ flowchart TD
 
 技術スタックの詳細(採用技術一覧・選定理由・移行前後の変更点)は、要件定義書には含めず独立した資料にまとめている。[tech-stack.md](tech-stack.md)(技術構成書)を参照。
 
-概要: フロントエンドはReact + TypeScript + Vite(dnd-kit、Tailwind CSS)、バックエンドはJava + Spring Boot(Gradle、REST API)、データベースはPostgreSQLへ移行中。現状はバックエンドがひな形段階(REST APIエンドポイント未実装)で、DB接続・テーブル作成までは完了している(詳細は[database-design.md](database-design.md))。フロントエンドはまだ移行前(JavaScript、素のCSS)のまま。詳細は12.検討・変更の経緯を参照。
+概要: フロントエンドはReact + TypeScript + Vite(dnd-kit、Tailwind CSS)、バックエンドはJava + Spring Boot(Gradle、REST API)、データベースはPostgreSQLへ移行中。現状はバックエンドが `GET /api/lists` のみ実装済み(DBの詳細は[database-design.md](database-design.md))、フロントエンドはTypeScript + Tailwind CSSでボードの表示まで実装済み(dnd-kitは未導入)。詳細は12.検討・変更の経緯を参照。
 
 ## 11. スコープ外(今回対応しないこと)
 
@@ -265,3 +265,4 @@ flowchart TD
 27. 「技術スタックについてもまとめたMD資料を独立させたい」との依頼を受け、[tech-stack.md](tech-stack.md)(技術構成書)を新設した。要件定義書「10. 技術構成」にあったフロントエンド/バックエンド/データベース/開発ツールの採用技術一覧、および移行前後の変更点の表はそちらに移動し、要件定義書側は概要と参照リンクのみに簡略化した(8.データモデルをdatabase-design.mdに独立させたのと同じ方針)。
 28. 「画面要件はスクリーンデザインのことか」との質問を受け、両者は別物である旨を回答(画面要件=どの画面に何を配置し何ができるかという仕様、スクリーンデザイン=配色・タイポグラフィ等の実際の見た目)。続けて「スクリーンデザインの独立したMD資料も欲しい」との依頼を受け、[screen-design.md](screen-design.md)を新設した。プロトタイプ(`docs/mockup.html`)の実際のCSS(配色・フォント・余白・角丸・コンポーネントごとのスタイル)を正として整理し、要件定義書「6. 画面要件」からは参照リンクのみを追加した(機能仕様レベルの記載自体は変更なし)。
 29. 「まずバックエンドのREAD側から実装したい。テストデータをPostgreSQLに投入し、検索(取得)機能を実装して、実際にAPI経由でデータが取得できることまで確認したい。画面は不要」との依頼を受け、バックエンドAPIエンドポイントとして初めて `GET /api/lists` を実装した(9.1の対象範囲はこのエンドポイントのみで合意。キーワード検索等の絞り込みは対象外)。`repository`(`TaskListRepository`)→`service`(`TaskListQueryService`、`@Transactional(readOnly = true)`でトランザクション内にてDTO変換)→`controller`(`TaskListController`)の3層構成とし、レスポンスは `TaskList`/`Card` エンティティを直接返さずDTO(record、`ListResponse`/`CardResponse`)に変換して返す(遅延ロードの `LazyInitializationException` と、`TaskList.cards`⇔`Card.list` の双方向関連による無限再帰を回避するため)。動作確認用のテストデータは `backend/src/main/resources/data.sql` で投入することとし、固定ID(lists: 1001-1004、cards: 2001-2004)への `DELETE`→`INSERT` により `./gradlew bootRun` を何度実行してもデータが重複しない構成にした(`spring.jpa.defer-datasource-initialization=true` / `spring.sql.init.mode=always` を `application.properties` に追加)。`./gradlew bootRun` 起動 → `curl http://localhost:8080/api/lists` でのレスポンス確認、再起動後の再確認(重複なし)、`docker exec` 経由の `psql` によるDB直接照合の3通りで動作確認済み。POST/PATCH/DELETEおよびキーワード検索は本項時点では未実装。
+30. 「取得APIの結果をフロント側で表示する環境を作りたい。フロントエンドは何もない状態とみなし、ボード画面が表示されるところまで実装したい」との依頼を受け、`frontend/` をReact + TypeScript + Vite + Tailwind CSSのひな形から作り直した(旧JavaScript版は削除。Git履歴には残る)。範囲は表示のみとし、`GET /api/lists` の結果をリストごとの列とカードで表示する(予定日時バッジ、読み込み中・エラー・0件の表示、768px以下の縦積み)。`/api` はViteの開発サーバーで中継するため、バックエンドの変更とCORS設定は不要。データベース設計は変更していない。詳細は [frontend-board-view-implementation-plan.md](frontend-board-view-implementation-plan.md) を参照。
