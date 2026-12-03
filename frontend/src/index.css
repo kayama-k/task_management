@@ -6,11 +6,12 @@
   --color-sub: #5e6c84;
   --color-board: #0079bf;
   --color-column: #ebecf0;
-  --color-badge: #dfe1e6;
-  --color-soon: #ffe0b2;
-  --color-soon-ink: #94500a;
-  --color-overdue: #ffd5d2;
-  --color-overdue-ink: #ae2e24;
+  --color-high: #ffd5d2;
+  --color-high-ink: #ae2e24;
+  --color-medium: #fff0b3;
+  --color-medium-ink: #7f5f01;
+  --color-low: #deebff;
+  --color-low-ink: #0747a6;
   --color-danger: #eb5a46;
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Yu Gothic',
     sans-serif;

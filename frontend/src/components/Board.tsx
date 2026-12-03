@@ -1,16 +1,22 @@
-import type { TaskList } from '../types.ts'
-import ListColumn from './ListColumn.tsx'
+import type { Task, TaskStatus } from '../types.ts'
+import Column from './Column.tsx'
 
-/** 並び順は API の応答(position順)のまま。 */
-function Board({ lists }: { lists: TaskList[] }) {
-  if (lists.length === 0) {
-    return <p className="p-10 text-center text-white">リストがありません</p>
-  }
+const COLUMNS: { status: TaskStatus; title: string }[] = [
+  { status: 'todo', title: '未着手' },
+  { status: 'in_progress', title: '作業中' },
+  { status: 'done', title: '完了' },
+]
 
+/** status で3列に分ける。列内の順序は API の応答(id順)のまま。 */
+function Board({ tasks }: { tasks: Task[] }) {
   return (
     <main className="flex flex-1 flex-col gap-3 px-5 py-4 min-[769px]:flex-row min-[769px]:items-start min-[769px]:overflow-x-auto">
-      {lists.map((list) => (
-        <ListColumn key={list.id} list={list} />
+      {COLUMNS.map((column) => (
+        <Column
+          key={column.status}
+          title={column.title}
+          tasks={tasks.filter((task) => task.status === column.status)}
+        />
       ))}
     </main>
   )

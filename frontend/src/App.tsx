@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { fetchLists } from './api/lists.ts'
+import { fetchTasks } from './api/tasks.ts'
 import Board from './components/Board.tsx'
-import type { TaskList } from './types.ts'
+import type { Task } from './types.ts'
 
 type LoadState =
   | { status: 'loading' }
   | { status: 'error'; message: string }
-  | { status: 'ready'; lists: TaskList[] }
+  | { status: 'ready'; tasks: Task[] }
 
 function App() {
   const [state, setState] = useState<LoadState>({ status: 'loading' })
@@ -14,8 +14,8 @@ function App() {
   useEffect(() => {
     // StrictMode では開発中に effect が2回実行されるため、1回目の通信は中断する。
     const controller = new AbortController()
-    fetchLists(controller.signal)
-      .then((lists) => setState({ status: 'ready', lists }))
+    fetchTasks(controller.signal)
+      .then((tasks) => setState({ status: 'ready', tasks }))
       .catch((err: unknown) => {
         if (controller.signal.aborted) return
         const message = err instanceof Error ? err.message : String(err)
@@ -39,7 +39,7 @@ function App() {
           タスクを読み込めませんでした。バックエンドの起動を確認して、再読み込みしてください。({state.message})
         </p>
       )}
-      {state.status === 'ready' && <Board lists={state.lists} />}
+      {state.status === 'ready' && <Board tasks={state.tasks} />}
     </div>
   )
 }
