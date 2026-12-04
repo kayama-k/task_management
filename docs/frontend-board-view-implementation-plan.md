@@ -56,7 +56,7 @@
 
 ## 動作確認結果
 
-Chromium系ブラウザ(Playwright)で確認した。
+Chromium系ブラウザ(Playwright)で確認した。以下は実装当初の記録で、その後に見た目とサンプルデータを変更している(現在の見た目は [screen-design.md](screen-design.md))。
 
 - `./gradlew.bat test`、`npm run build`、`npm run lint` が通る
 - `GET /api/tasks` が6件を返し、8080への直接アクセスと5173経由で一致。起動を繰り返しても重複しない

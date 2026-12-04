@@ -2,16 +2,15 @@
 
 /* 値は docs/screen-design.md に対応する。 */
 @theme {
-  --color-ink: #172b4d;
-  --color-sub: #5e6c84;
-  --color-board: #0079bf;
-  --color-column: #ebecf0;
-  --color-high: #ffd5d2;
-  --color-high-ink: #ae2e24;
-  --color-medium: #fff0b3;
-  --color-medium-ink: #7f5f01;
-  --color-low: #deebff;
-  --color-low-ink: #0747a6;
+  --color-ink: #1f2937;
+  --color-sub: #6a7282;
+  --color-page: #f3f4f6;
+  --color-header: #1e293b;
+  --color-column: #e5e7eb;
+  --color-count: #99a1af;
+  --color-high: #e7000b;
+  --color-medium: #f0b100;
+  --color-low: #2b7fff;
   --color-danger: #eb5a46;
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Yu Gothic',
     sans-serif;
@@ -19,6 +18,6 @@
 
 body {
   margin: 0;
-  background: var(--color-board);
+  background: var(--color-page);
   color: var(--color-ink);
 }

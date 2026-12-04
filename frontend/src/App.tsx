@@ -26,11 +26,11 @@ function App() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="bg-black/15 px-5 py-3 text-white">
-        <h1 className="text-xl font-bold">Task Board</h1>
+      <header className="bg-header px-4 py-4 text-white shadow-md">
+        <h1 className="text-xl font-bold">TaskBoard</h1>
       </header>
       {state.status === 'loading' && (
-        <p role="status" className="p-10 text-center text-white">
+        <p role="status" className="p-10 text-center text-sub">
           読み込み中...
         </p>
       )}

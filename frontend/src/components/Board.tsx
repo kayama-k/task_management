@@ -10,7 +10,7 @@ const COLUMNS: { status: TaskStatus; title: string }[] = [
 /** status で3列に分ける。列内の順序は API の応答(id順)のまま。 */
 function Board({ tasks }: { tasks: Task[] }) {
   return (
-    <main className="flex flex-1 flex-col gap-3 px-5 py-4 min-[769px]:flex-row min-[769px]:items-start min-[769px]:overflow-x-auto">
+    <main className="flex flex-1 flex-col gap-5 px-4 pt-6 pb-4 min-[769px]:flex-row">
       {COLUMNS.map((column) => (
         <Column
           key={column.status}

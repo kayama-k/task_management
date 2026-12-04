@@ -36,6 +36,7 @@ Trello を参考にした、個人利用向けのタスク管理Webアプリケ�
 ### 4.2 状態と列
 - ボードは `未着手` / `作業中` / `完了` の固定3列で表示する。列の追加・改名・削除は行わない。
 - タスクは状態に対応する列に、登録順(id順)で表示する。0件の列も表示する。
+- 列名の横に、その列のタスクの件数を表示する。
 
 ### 4.3 優先度
 - タスクごとに優先度(高 / 中 / 低)を持つ。
@@ -86,7 +87,7 @@ Trello を参考にした、個人利用向けのタスク管理Webアプリケ�
 
 | 画面/UI | 内容 |
 |---|---|
-| ボード画面 | ヘッダー(タイトル・背景ピッカー)、3列(未着手 / 作業中 / 完了)のメイン領域。カードはタイトル・優先度・期限を表示 |
+| ボード画面 | ヘッダー(タイトル・背景ピッカー)、3列(未着手 / 作業中 / 完了。列名の横に件数)のメイン領域。カードはタイトル・優先度・期限を表示 |
 | タスク編集モーダル | タイトル・状態・優先度・期限・保存/削除ボタン |
 | タスク追加フォーム | タイトル・優先度・期限を入力して追加 |
 
@@ -240,3 +241,4 @@ flowchart TD
 29. 「まずバックエンドのREAD側から実装したい。テストデータをPostgreSQLに投入し、検索(取得)機能を実装して、実際にAPI経由でデータが取得できることまで確認したい。画面は不要」との依頼を受け、バックエンドAPIエンドポイントとして初めて `GET /api/lists` を実装した(9.1の対象範囲はこのエンドポイントのみで合意。キーワード検索等の絞り込みは対象外)。`repository`(`TaskListRepository`)→`service`(`TaskListQueryService`、`@Transactional(readOnly = true)`でトランザクション内にてDTO変換)→`controller`(`TaskListController`)の3層構成とし、レスポンスは `TaskList`/`Card` エンティティを直接返さずDTO(record、`ListResponse`/`CardResponse`)に変換して返す(遅延ロードの `LazyInitializationException` と、`TaskList.cards`⇔`Card.list` の双方向関連による無限再帰を回避するため)。動作確認用のテストデータは `backend/src/main/resources/data.sql` で投入することとし、固定ID(lists: 1001-1004、cards: 2001-2004)への `DELETE`→`INSERT` により `./gradlew bootRun` を何度実行してもデータが重複しない構成にした(`spring.jpa.defer-datasource-initialization=true` / `spring.sql.init.mode=always` を `application.properties` に追加)。`./gradlew bootRun` 起動 → `curl http://localhost:8080/api/lists` でのレスポンス確認、再起動後の再確認(重複なし)、`docker exec` 経由の `psql` によるDB直接照合の3通りで動作確認済み。POST/PATCH/DELETEおよびキーワード検索は本項時点では未実装。
 30. 「取得APIの結果をフロント側で表示する環境を作りたい。フロントエンドは何もない状態とみなし、ボード画面が表示されるところまで実装したい」との依頼を受け、`frontend/` をReact + TypeScript + Vite + Tailwind CSSのひな形から作り直した(旧JavaScript版は削除。Git履歴には残る)。範囲は表示のみとし、`GET /api/lists` の結果をリストごとの列とカードで表示する(予定日時バッジ、読み込み中・エラー・0件の表示、768px以下の縦積み)。`/api` はViteの開発サーバーで中継するため、バックエンドの変更とCORS設定は不要。データベース設計は変更していない。詳細は [frontend-board-view-implementation-plan.md](frontend-board-view-implementation-plan.md) を参照。
 31. データモデルを、`lists`/`cards` の2テーブルから `tasks` の1テーブルに変更した。ボードは状態(未着手 / 作業中 / 完了)の固定3列とし、カードにはタイトル・優先度(高=赤、中=黄、低=青)・期限(日付、任意)を表示する。APIは `GET /api/lists` を廃止して `GET /api/tasks` にした。これに伴い、リストの追加・改名・削除と列内の並び替えは要件から外し、項目4の「予定日時(いつやるか)」は「期限」に戻した。以前の項目は当時の経緯として残す。
+32. ボード画面の見た目を変更した。ページ背景は薄いグレー、ヘッダーは濃紺の帯(「TaskBoard」)、列名の横に件数を表示し、列は画面の下まで伸ばす。優先度は「高」「中」「低」の濃い色のバッジにした。期限の年月日表示は変えていない。起動時に投入するサンプルデータの内容も差し替えた。背景カスタマイズ(4.6)は要件に残し、背景を選んでいない状態が薄いグレーになる。見た目の詳細は [screen-design.md](screen-design.md) を参照。
