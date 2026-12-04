@@ -26,6 +26,14 @@ Task Management Project
 
 ### セットアップと起動
 
+ポートはバックエンドが **8080**、フロントエンドが **5173** の固定です。Windowsでは次のスクリプトで起動できます。ポートが使用中の場合は、使っているプロセスを停止してから同じポートで起動します(Windowsのシステムプロセスと Docker は停止しません)。フロントエンドは先に `npm install` が必要です。
+```bash
+cd task_management
+node scripts/start-server.mjs backend
+node scripts/start-server.mjs frontend   # 別のターミナルで
+```
+Claude Code で作業する場合は、このスクリプト以外の起動を [CLAUDE.md](CLAUDE.md) とフックで禁止しています。手動で起動する手順は以下のとおりです。
+
 **バックエンド**(必要環境: JDK 25以上。Gradleは同梱のWrapperを使うため別途インストール不要。PostgreSQLはDockerで自動起動するため、事前にDocker Desktop等を起動しておいてください)
 ```bash
 cd task_management/backend
@@ -51,6 +59,10 @@ npm run dev
 ### ディレクトリ構成
 ```
 task_management/
+├── CLAUDE.md            # Claude Code向けのルール(サーバー起動など)
+├── .claude/             # 権限設定、起動を制限するフック、起動スキル
+├── scripts/
+│   └── start-server.mjs # 指定ポートでサーバーを起動(競合時は停止)
 ├── docs/
 │   ├── requirements.md      # 要件定義書
 │   ├── needs-analysis.md    # 要求分析書
