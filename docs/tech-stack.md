@@ -2,7 +2,7 @@
 
 Trello風タスク管理アプリ(架空案件)の技術スタック(採用技術・選定理由)をまとめた資料。機能要件・API仕様は [requirements.md](requirements.md)(要件定義書)、データベースの詳細設計は [database-design.md](database-design.md)(データベース設計書)を参照。
 
-> **注記**: 以下は今後移行予定の技術スタックである。バックエンドは `backend/` をSpring Boot版に一本化済み(旧Node.js版は削除)だが、まだ最小構成(ひな形、REST APIエンドポイント未実装)の段階。DB(PostgreSQL)はDocker Compose経由で接続確認済みで、`lists`/`cards`のテーブル・JPAエンティティも作成済み(詳細は[database-design.md](database-design.md))。CRUD APIの実装はまだ。フロントエンド(`frontend/`)はまだ移行前(JavaScript、素のCSS)のまま。詳細は requirements.md の「12. 検討・変更の経緯」を参照。
+> **注記**: バックエンドはSpring Boot版に一本化済み(旧Node.js版は削除)で、APIは `GET /api/tasks` のみ実装済み。フロントエンド(`frontend/`)はTypeScript + Tailwind CSSで作り直し、ボードの表示まで実装済み(dnd-kitは未導入)。DB(PostgreSQL)の詳細は[database-design.md](database-design.md)を参照。書き込みAPIはまだ。詳細は requirements.md の「12. 検討・変更の経緯」を参照。
 
 ## 1. フロントエンド
 
@@ -31,7 +31,7 @@ Trello風タスク管理アプリ(架空案件)の技術スタック(採用技�
 | RDBMS | PostgreSQL |
 | 実行環境(開発時) | Docker Compose(`backend/compose.yaml`。Spring Bootのdocker-compose連携により `bootRun` 時に自動起動・停止) |
 
-> Spring Data JPAでの接続確認、および `lists`/`cards` のテーブル・JPAエンティティ作成は完了している。テーブル定義・ER図などの詳細は [database-design.md](database-design.md)(データベース設計書)を参照。CRUD APIエンドポイントの実装はまだ(次段階)。
+> Spring Data JPAでの接続確認、および `tasks` のテーブル・JPAエンティティ作成は完了している。テーブル定義・ER図などの詳細は [database-design.md](database-design.md)(データベース設計書)を参照。APIは読み取り(`GET /api/tasks`)のみ実装済みで、書き込みはまだ(次段階)。
 
 ## 4. 開発ツール
 

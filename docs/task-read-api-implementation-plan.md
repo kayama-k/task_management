@@ -1,6 +1,6 @@
 # タスク読み取りAPI実装計画
 
-- 状態: **実装済み**
+- 状態: **実装済み(旧設計)**。その後データモデルを `tasks` に変更し、`GET /api/lists` は `GET /api/tasks` に置き換えた。以下は当時の記録([database-design.md](database-design.md) が現在の設計)
 - 要件(何を作るか)は [requirements.md](requirements.md)(要件定義書)9.1、DBのテーブル・エンティティ設計は [database-design.md](database-design.md)(データベース設計書)を参照。
 
 ## Context
